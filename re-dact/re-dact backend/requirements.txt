@@ -1,0 +1,7 @@
+fastapi==0.136.0
+uvicorn==0.44.0
+python-multipart==0.0.26
+PyMuPDF==1.27.2.2
+pydantic==2.13.2
+starlette==1.0.0
+anyio==4.13.0

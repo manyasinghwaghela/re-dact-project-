@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RE-DACT | Refine &amp; Redact</title>
+<meta name="description" content="Configure redaction settings and apply precision PII removal to your PDF document."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                "colors": {
+                    "on-error-container": "#93000a",
+                    "tertiary-fixed-dim": "#ffb4ab",
+                    "outline": "#74777d",
+                    "on-secondary-fixed-variant": "#005137",
+                    "surface-bright": "#f8f9ff",
+                    "on-primary-container": "#6886ae",
+                    "surface-container-lowest": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "on-secondary-container": "#00714e",
+                    "error": "#ba1a1a",
+                    "surface-container-high": "#dfe9fa",
+                    "on-surface-variant": "#44474c",
+                    "on-secondary-fixed": "#002114",
+                    "secondary": "#006c4a",
+                    "inverse-on-surface": "#eaf1ff",
+                    "surface-container": "#e5eeff",
+                    "tertiary-fixed": "#ffdad6",
+                    "secondary-container": "#82f5c1",
+                    "primary-fixed": "#d3e4ff",
+                    "on-tertiary-fixed": "#410002",
+                    "on-surface": "#121c28",
+                    "on-background": "#121c28",
+                    "surface-container-highest": "#d9e3f4",
+                    "outline-variant": "#c4c6cc",
+                    "primary": "#000000",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#2a486d",
+                    "on-secondary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "secondary-fixed-dim": "#68dba9",
+                    "tertiary": "#000000",
+                    "surface-variant": "#d9e3f4",
+                    "surface": "#f8f9ff",
+                    "primary-fixed-dim": "#abc8f4",
+                    "inverse-primary": "#abc8f4",
+                    "tertiary-container": "#410002",
+                    "surface-dim": "#d1dbec",
+                    "primary-container": "#001c38",
+                    "surface-container-low": "#eef4ff",
+                    "secondary-fixed": "#85f8c4",
+                    "on-primary": "#ffffff",
+                    "background": "#f8f9ff",
+                    "on-tertiary-container": "#f63a35",
+                    "surface-tint": "#426086",
+                    "on-tertiary-fixed-variant": "#93000b",
+                    "on-primary-fixed": "#001c38",
+                    "inverse-surface": "#27313e"
+                },
+                "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+                },
+                "fontFamily": {
+                    "headline": ["Manrope"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+                }
+            },
+        }
+    }
+</script>
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, .brand-font { font-family: 'Manrope', sans-serif; }
+    .redaction-mask { background-color: #000000; color: #000000; }
+    .redaction-ghost { background-color: rgba(0,0,0,0.05); border: 1px dashed #c4c6cc; }
+    .keyword-tag { display: inline-flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body class="bg-surface text-on-surface overflow-hidden">
+
+<!-- ── API Base URL ─────────────────────────────────────────────────────────── -->
+<script>
+  const API_BASE = "http://localhost:8000";
+</script>
+
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-slate-50 dark:bg-slate-950 flex justify-between items-center px-8 h-16 shadow-none border-b border-outline-variant/20">
+<div class="flex items-center gap-12">
+<a href="index.html" class="text-xl font-black tracking-tighter text-slate-900 dark:text-white brand-font">RE-DACT</a>
+<nav class="hidden md:flex gap-8 items-center h-full">
+<a class="font-manrope tracking-tight text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors" href="redaction.html">Documents</a>
+<a class="font-manrope tracking-tight text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors" href="#">Templates</a>
+<a class="font-manrope tracking-tight text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors" href="compare.html">Security</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors rounded-full">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors rounded-full">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant/20 flex items-center justify-center text-slate-500">
+<span class="material-symbols-outlined text-sm">person</span>
+</div>
+</div>
+</header>
+
+<!-- SideNavBar -->
+<aside class="h-screen w-80 fixed left-0 top-16 bg-slate-100 dark:bg-slate-900 flex flex-col py-6 px-4 gap-4 z-40">
+<div class="mb-6 px-2">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<div>
+<h2 class="text-lg font-bold text-slate-800 dark:text-slate-100 brand-font">Precision Vault</h2>
+<p class="text-xs text-slate-500 font-semibold uppercase tracking-wider">Secure Curator Mode</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-3 font-manrope text-sm font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200" href="index.html">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 font-manrope text-sm font-semibold bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-md shadow-sm transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">description</span>
+<span>Files</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 font-manrope text-sm font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 hover:translate-x-1 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">lock</span>
+<span>Vault</span>
+</a>
+</nav>
+<div class="mt-auto flex flex-col gap-1 border-t border-slate-200/50 pt-4">
+<button onclick="window.location.href='index.html'"
+        class="mb-4 w-full bg-primary text-on-primary py-3 px-4 rounded-lg font-bold text-sm hover:opacity-90 active:scale-95 transition-all">
+  New Redaction
+</button>
+<a class="flex items-center gap-3 px-4 py-2 font-manrope text-sm font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 transition-all" href="#">
+<span class="material-symbols-outlined">help_outline</span>
+<span>Support</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 font-manrope text-sm font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 transition-all" href="#">
+<span class="material-symbols-outlined">history_edu</span>
+<span>Logs</span>
+</a>
+</div>
+</aside>
+
+<!-- Main Content Canvas -->
+<main class="ml-80 pt-16 h-screen flex">
+<!-- Central Document Preview Area -->
+<div class="flex-1 bg-surface-container-low overflow-auto p-12 flex justify-center items-start">
+<div class="w-full max-w-4xl bg-surface-container-lowest shadow-sm p-16 min-h-[1100px] relative">
+<!-- Document Header -->
+<div class="mb-12 border-b border-outline-variant/20 pb-8 flex justify-between items-end">
+<div>
+<h1 class="text-2xl font-extrabold tracking-tight brand-font mb-2">SERVICE LEVEL AGREEMENT</h1>
+<p class="text-sm text-slate-500 font-mono">Document Ref: SLA-2024-00129-CONF</p>
+</div>
+<div class="text-right">
+<p class="text-xs font-bold uppercase text-slate-400 tracking-widest mb-1">Status</p>
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-xs font-bold">DRAFT SCAN</span>
+</div>
+</div>
+<!-- Document Body with Redaction Previews -->
+<div class="space-y-6 text-slate-700 leading-relaxed body-md">
+<p>This Agreement is entered into as of October 12, 2024, by and between
+  <span class="inline-block bg-tertiary-container px-1 text-transparent select-none rounded redaction-mask">Global Tech Solutions Corp</span>
+  (the "Provider") and
+  <span class="inline-block bg-tertiary-container px-1 text-transparent select-none rounded redaction-mask">Marcus V. Sterling</span>
+  (the "Client").</p>
+<p class="font-bold text-slate-900 headline-sm mt-8">1. Scope of Services</p>
+<p>The Provider shall deliver managed security services to the client's headquarters located at
+  <span class="px-1 bg-surface-variant redaction-ghost cursor-help group relative">
+    742 Evergreen Terrace, Springfield, IL
+    <span class="hidden group-hover:block absolute -top-8 left-0 bg-primary text-white text-[10px] px-2 py-1 rounded">Suggested Redaction: PII</span>
+  </span>.
+  The primary contact shall be
+  <span class="inline-block bg-tertiary-container px-1 text-transparent select-none rounded redaction-mask">John Doe</span>,
+  reachable at
+  <span class="inline-block bg-tertiary-container px-1 text-transparent select-none rounded redaction-mask">+1-555-0199</span>.</p>
+<p class="font-bold text-slate-900 headline-sm mt-8">2. Compensation</p>
+<p>The Client agrees to pay
+  <span class="inline-block bg-tertiary-container px-1 text-transparent select-none rounded redaction-mask">$245,000.00</span>
+  per annum. All invoices should reference account
+  <span class="px-1 bg-surface-variant redaction-ghost">INV-2024-X-99812</span>.</p>
+<div class="mt-16 p-8 bg-surface-container border-l-4 border-primary">
+<p class="text-sm italic text-slate-500">Note: Sections above contain PII and financial data requiring masking before public disclosure.</p>
+</div>
+<div class="space-y-4 pt-8 opacity-40">
+<div class="h-4 bg-slate-200 rounded w-full"></div>
+<div class="h-4 bg-slate-200 rounded w-5/6"></div>
+<div class="h-4 bg-slate-200 rounded w-full"></div>
+<div class="h-4 bg-slate-200 rounded w-4/6"></div>
+</div>
+</div>
+<!-- Floating Toolbar -->
+<div class="fixed bottom-12 left-[calc(50%+40px)] -translate-x-1/2 bg-slate-900/90 backdrop-blur-md text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-6 z-50">
+<button class="flex items-center gap-2 hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-xl">zoom_in</span>
+</button>
+<div class="w-px h-4 bg-white/20"></div>
+<button class="flex items-center gap-2 hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-xl">undo</span>
+</button>
+<button class="flex items-center gap-2 hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-xl">redo</span>
+</button>
+<div class="w-px h-4 bg-white/20"></div>
+<span class="text-xs font-bold tracking-widest uppercase">Page 1 of 12</span>
+</div>
+</div>
+</div>
+
+<!-- Configuration Sidebar -->
+<aside class="w-96 h-full bg-surface-container-high flex flex-col p-8 gap-8 overflow-y-auto">
+<!-- Active Source Info -->
+<section>
+<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Active Source</h3>
+<div class="bg-surface-container-lowest p-4 rounded-xl flex items-center gap-4">
+<div class="w-10 h-10 bg-error/10 text-error flex items-center justify-center rounded">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+</div>
+<div class="overflow-hidden">
+<p id="activeFileName" class="font-bold text-slate-900 truncate brand-font">No file selected</p>
+<p class="text-[10px] text-slate-500 font-mono">Select a PDF below to redact</p>
+</div>
+</div>
+</section>
+
+<!-- Custom Keywords -->
+<section class="space-y-4">
+<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Custom Keywords</h3>
+<div class="relative">
+<input id="keywordInput"
+       class="w-full bg-surface-container-low border-none rounded-lg py-3 px-4 text-sm focus:ring-2 focus:ring-primary transition-all"
+       placeholder="Add specific names, ID numbers..."
+       type="text"
+       onkeydown="if(event.key==='Enter') addKeyword()"/>
+<button onclick="addKeyword()" class="absolute right-2 top-1.5 p-1.5 bg-primary text-white rounded">
+<span class="material-symbols-outlined text-sm">add</span>
+</button>
+</div>
+<div id="keywordTags" class="flex flex-wrap gap-2">
+<!-- Tags added dynamically -->
+</div>
+</section>
+
+<!-- Redaction Level -->
+<section class="space-y-4">
+<h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Redaction Level</h3>
+<div class="space-y-2">
+<label class="flex items-center p-4 bg-surface-container-low rounded-xl cursor-pointer hover:bg-white transition-all border-2 border-transparent has-[:checked]:border-primary group">
+<input checked name="level" type="radio" value="standard" class="sr-only"/>
+<div class="flex-1">
+<p class="text-sm font-bold brand-font">Standard</p>
+<p class="text-[11px] text-slate-500">Names, Emails, and Addresses only.</p>
+</div>
+<span class="material-symbols-outlined text-primary opacity-0 group-has-[:checked]:opacity-100" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</label>
+<label class="flex items-center p-4 bg-surface-container-low rounded-xl cursor-pointer hover:bg-white transition-all border-2 border-transparent has-[:checked]:border-primary group">
+<input name="level" type="radio" value="deep" class="sr-only"/>
+<div class="flex-1">
+<p class="text-sm font-bold brand-font">Deep</p>
+<p class="text-[11px] text-slate-500">Metadata, Locations, and Dates included.</p>
+</div>
+<span class="material-symbols-outlined text-primary opacity-0 group-has-[:checked]:opacity-100" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</label>
+<label class="flex items-center p-4 bg-surface-container-low rounded-xl cursor-pointer hover:bg-white transition-all border-2 border-transparent has-[:checked]:border-primary group">
+<input name="level" type="radio" value="forensic" class="sr-only"/>
+<div class="flex-1">
+<p class="text-sm font-bold brand-font text-on-tertiary-container">Forensic (Strict)</p>
+<p class="text-[11px] text-slate-500">All semantic entities &amp; context patterns.</p>
+</div>
+<span class="material-symbols-outlined text-primary opacity-0 group-has-[:checked]:opacity-100" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</label>
+</div>
+</section>
+
+<!-- File Picker + Submit -->
+<div class="mt-auto pt-8 space-y-4">
+<label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Select PDF to Redact</label>
+<input type="file" id="fileInput" accept="application/pdf"
+       class="w-full bg-white p-3 rounded-lg border border-outline-variant/30 text-sm cursor-pointer"/>
+
+<!-- Status display -->
+<div id="statusWrap" class="hidden">
+  <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+    <div id="progressBar" class="bg-primary h-full rounded-full transition-all duration-300" style="width:0%"></div>
+  </div>
+  <p id="statusText" class="text-xs text-center mt-2 text-on-surface-variant font-semibold"></p>
+</div>
+
+<div class="flex justify-between items-center px-2 text-slate-500">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">schedule</span>
+<span class="text-xs font-semibold">Est: <span class="text-slate-900">~10s</span></span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">computer</span>
+<span class="text-xs font-semibold">Local: <span class="text-slate-900">localhost:8000</span></span>
+</div>
+</div>
+
+<button id="applyBtn" onclick="applyRedaction()"
+  class="w-full bg-primary text-on-primary py-5 rounded-xl font-black text-sm flex items-center justify-center gap-3 hover:shadow-xl active:scale-[0.98] transition-all brand-font uppercase tracking-widest">
+  <span class="material-symbols-outlined">ink_eraser</span>
+  Apply Redaction
+</button>
+<p class="text-[10px] text-center text-slate-400 px-4">
+  By clicking Apply, you authorize the masking of identified data segments. This action is tracked in the secure log.
+</p>
+</div>
+</aside>
+</main>
+
+<!-- Background Decoration -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none opacity-[0.03] z-[-1]">
+<div class="w-full h-full bg-gradient-to-br from-slate-900 to-slate-600"></div>
+</div>
+
+<script>
+// ── Keyword Tags ──────────────────────────────────────────────────────────────
+const keywords = [];
+
+function addKeyword() {
+  const input = document.getElementById("keywordInput");
+  const val = input.value.trim();
+  if (!val || keywords.includes(val)) { input.value = ""; return; }
+  keywords.push(val);
+  input.value = "";
+  renderTags();
+}
+
+function removeKeyword(kw) {
+  const idx = keywords.indexOf(kw);
+  if (idx > -1) keywords.splice(idx, 1);
+  renderTags();
+}
+
+function renderTags() {
+  const container = document.getElementById("keywordTags");
+  container.innerHTML = keywords.map(kw => `
+    <span class="keyword-tag flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white rounded-full text-xs font-medium">
+      ${kw}
+      <button onclick="removeKeyword('${kw}')" class="hover:text-tertiary-fixed-dim">
+        <span class="material-symbols-outlined text-[14px]">close</span>
+      </button>
+    </span>
+  `).join("");
+}
+
+// ── Show selected file name ───────────────────────────────────────────────────
+document.getElementById("fileInput").addEventListener("change", function () {
+  const file = this.files[0];
+  if (file) document.getElementById("activeFileName").textContent = file.name;
+});
+
+// ── Apply Redaction ───────────────────────────────────────────────────────────
+async function applyRedaction() {
+  const fileInput = document.getElementById("fileInput");
+
+  if (!fileInput.files.length) {
+    alert("Please select a PDF file first.");
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const btn = document.getElementById("applyBtn");
+  btn.disabled = true;
+  btn.textContent = "Processing…";
+
+  document.getElementById("statusWrap").classList.remove("hidden");
+  setProgress(15, "Uploading to local backend…");
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    // Save original PDF for comparison
+    const origReader = new FileReader();
+    origReader.onloadend = () => {
+      try { localStorage.setItem("originalPDF", origReader.result); } catch(e) {}
+    };
+    origReader.readAsDataURL(file);
+
+    setProgress(40, "Running Sentinel redaction engine…");
+
+    const response = await fetch(API_BASE + "/redact-pdf", {
+      method: "POST",
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ error: "Server error " + response.status }));
+      throw new Error(err.error);
+    }
+
+    setProgress(80, "Finalizing secure output…");
+
+    const stats = {
+      names:      parseInt(response.headers.get("X-Redaction-Names")      || "0"),
+      financials: parseInt(response.headers.get("X-Redaction-Financials") || "0"),
+      locations:  parseInt(response.headers.get("X-Redaction-Locations")  || "0"),
+      total:      parseInt(response.headers.get("X-Redaction-Total")      || "0"),
+    };
+
+    const blob = await response.blob();
+    const reader = new FileReader();
+    reader.onloadend = function() {
+      localStorage.setItem("redactedPDF",    reader.result);
+      localStorage.setItem("redactionStats", JSON.stringify(stats));
+      localStorage.setItem("originalName",   file.name);
+
+      setProgress(100, "✅ Complete! Redirecting…");
+
+      setTimeout(() => {
+        window.location.href = "compare.html";
+      }, 700);
+    };
+    reader.readAsDataURL(blob);
+
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined">ink_eraser</span> Apply Redaction';
+    setProgress(0, "❌ " + err.message);
+    console.error(err);
+  }
+}
+
+function setProgress(pct, label) {
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("statusText").textContent = label;
+}
+
+// ── Pre-fill filename if coming from index.html ───────────────────────────────
+window.addEventListener("load", () => {
+  const name = localStorage.getItem("originalName");
+  if (name) document.getElementById("activeFileName").textContent = name;
+});
+</script>
+</body></html>

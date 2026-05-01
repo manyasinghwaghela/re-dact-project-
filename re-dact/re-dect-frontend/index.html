@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>RE-DACT | Secure Document Redaction</title>
+  <meta name="description"
+    content="Upload your PDF documents and automatically redact sensitive PII and confidential information with RE-DACT's Sentinel Core technology." />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#abc8f4",
+            "surface": "#f8f9ff",
+            "primary-container": "#001c38",
+            "on-background": "#121c28",
+            "tertiary-fixed": "#ffdad6",
+            "on-surface-variant": "#44474c",
+            "surface-variant": "#d9e3f4",
+            "surface-container-high": "#dfe9fa",
+            "secondary": "#006c4a",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-primary-container": "#6886ae",
+            "secondary-fixed": "#85f8c4",
+            "outline": "#74777d",
+            "surface-dim": "#d1dbec",
+            "surface-container-highest": "#d9e3f4",
+            "tertiary-container": "#410002",
+            "background": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#68dba9",
+            "on-secondary-container": "#00714e",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#e5eeff",
+            "error": "#ba1a1a",
+            "primary-fixed": "#d3e4ff",
+            "on-surface": "#121c28",
+            "on-error": "#ffffff",
+            "inverse-surface": "#27313e",
+            "tertiary-fixed-dim": "#ffb4ab",
+            "on-primary-fixed-variant": "#2a486d",
+            "primary": "#000000",
+            "on-error-container": "#93000a",
+            "surface-bright": "#f8f9ff",
+            "outline-variant": "#c4c6cc",
+            "on-tertiary-container": "#f63a35",
+            "error-container": "#ffdad6",
+            "surface-tint": "#426086",
+            "tertiary": "#000000",
+            "on-tertiary-fixed-variant": "#93000b",
+            "on-tertiary-fixed": "#410002",
+            "on-secondary-fixed-variant": "#005137",
+            "inverse-on-surface": "#eaf1ff",
+            "inverse-primary": "#abc8f4",
+            "surface-container-low": "#eef4ff",
+            "on-secondary-fixed": "#002114",
+            "secondary-container": "#82f5c1",
+            "on-primary-fixed": "#001c38"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "fontFamily": {
+            "headline": ["Manrope"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          }
+        },
+      },
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+    }
+
+    #dropzone.drag-over {
+      border-color: #abc8f4;
+      background: rgba(171, 200, 244, 0.08);
+    }
+
+    .progress-bar-fill {
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+
+<body class="bg-surface font-body text-on-surface selection:bg-primary-fixed-dim">
+
+  <!-- ── API Base URL (change this if you run on a different port) ────────────── -->
+  <script>
+    const API_BASE = "http://localhost:8000";
+  </script>
+
+  <!-- TopNavBar -->
+  <header
+    class="bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/20 dark:border-slate-800/20 shadow-sm dark:shadow-none docked full-width top-0 sticky z-50">
+    <nav class="flex justify-between items-center w-full px-8 py-3 mx-auto">
+      <div class="flex items-center gap-12">
+        <span
+          class="text-xl font-black tracking-tighter text-slate-900 dark:text-slate-50 font-headline uppercase">RE-DACT</span>
+        <div class="hidden md:flex items-center gap-8 font-headline font-semibold tracking-tight text-sm">
+          <a class="text-slate-900 dark:text-slate-50 border-b-2 border-slate-900 dark:border-slate-50 pb-1"
+            href="index.html">Dashboard</a>
+          <a class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+            href="redaction.html">Documents</a>
+          <a class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+            href="compare.html">Security</a>
+          <a class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+            href="#">Logs</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <button
+          class="material-symbols-outlined p-2 text-slate-500 hover:bg-slate-200/50 rounded-md transition-all">notifications</button>
+        <button
+          class="material-symbols-outlined p-2 text-slate-500 hover:bg-slate-200/50 rounded-md transition-all">settings</button>
+        <div
+          class="h-8 w-8 rounded-full overflow-hidden ml-2 bg-slate-200 flex items-center justify-center text-slate-500">
+          <span class="material-symbols-outlined text-sm">person</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="min-h-[calc(100vh-64px)] flex flex-col md:flex-row relative">
+    <!-- SideNavBar -->
+    <aside
+      class="hidden md:flex flex-col h-[calc(100vh-64px)] w-80 sticky top-16 bg-slate-100 dark:bg-slate-900 p-6 space-y-2 border-r border-outline-variant/20">
+      <div class="mb-8 px-2">
+        <div class="flex items-center gap-3 mb-1">
+          <span class="material-symbols-outlined text-primary"
+            style="font-variation-settings: 'FILL' 1;">verified_user</span>
+          <span class="text-lg font-bold text-slate-900 dark:text-slate-50 font-headline">The Vault</span>
+        </div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-widest">Level 4 clearance</p>
+      </div>
+      <nav class="flex-1 space-y-1">
+        <a class="flex items-center gap-3 px-4 py-3 bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-50 rounded-lg font-bold transition-all"
+          href="#">
+          <span class="material-symbols-outlined">dashboard</span>
+          <span class="font-headline text-sm">Overview</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-lg transition-all"
+          href="redaction.html">
+          <span class="material-symbols-outlined">description</span>
+          <span class="font-headline text-sm">Recent Files</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-lg transition-all"
+          href="#">
+          <span class="material-symbols-outlined">visibility_off</span>
+          <span class="font-headline text-sm">Redaction Queue</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-lg transition-all"
+          href="#">
+          <span class="material-symbols-outlined">group</span>
+          <span class="font-headline text-sm">Team Access</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-lg transition-all"
+          href="#">
+          <span class="material-symbols-outlined">verified_user</span>
+          <span class="font-headline text-sm">Vault</span>
+        </a>
+      </nav>
+      <div class="pt-6 border-t border-slate-200 dark:border-slate-800 space-y-1">
+        <a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-lg transition-all"
+          href="#">
+          <span class="material-symbols-outlined">help</span>
+          <span class="font-headline text-sm">Help Center</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-lg transition-all"
+          href="#">
+          <span class="material-symbols-outlined">logout</span>
+          <span class="font-headline text-sm">Log Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content Canvas -->
+    <section class="flex-1 px-8 md:px-24 py-16 bg-surface overflow-y-auto">
+      <div class="max-w-5xl mx-auto space-y-20">
+        <!-- Hero -->
+        <div class="space-y-4">
+          <h1 class="text-5xl font-black font-headline text-on-background tracking-tighter leading-tight max-w-2xl">
+            Precision Redaction. <br />
+            <span class="text-on-primary-container">Total Privacy.</span>
+          </h1>
+          <p class="text-on-surface-variant font-body text-lg max-w-xl">
+            Securely upload your sensitive documents. Our Sentinel Core technology analyzes and redacts PII with
+            surgical precision — entirely on your local machine.
+          </p>
+        </div>
+
+        <!-- Upload Bento -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <!-- Primary Upload Dropzone -->
+          <div
+            class="lg:col-span-8 group relative bg-surface-container-lowest rounded-xl p-1 shadow-sm transition-all hover:shadow-xl hover:shadow-primary-container/5 overflow-hidden">
+            <div
+              class="absolute inset-0 bg-gradient-to-br from-primary-fixed-dim/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+            </div>
+            <div id="dropzone"
+              class="relative border-2 border-dashed border-outline-variant/30 rounded-lg h-[400px] flex flex-col items-center justify-center space-y-6 transition-colors group-hover:border-primary-fixed-dim cursor-pointer"
+              onclick="document.getElementById('fileInput').click()" ondragover="handleDragOver(event)"
+              ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+              <div
+                class="h-20 w-20 rounded-full bg-surface-container flex items-center justify-center text-primary-container group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined text-4xl"
+                  style="font-variation-settings: 'wght' 200;">upload_file</span>
+              </div>
+              <div class="text-center space-y-2">
+                <p class="text-2xl font-bold font-headline tracking-tight">Drop documents here</p>
+                <p class="text-on-surface-variant text-sm">or click to browse your secure files</p>
+              </div>
+
+              <input type="file" id="fileInput" accept="application/pdf" hidden />
+
+              <button id="selectBtn" onclick="event.stopPropagation(); document.getElementById('fileInput').click()"
+                class="bg-primary text-on-primary px-10 py-4 rounded-full font-headline font-bold text-sm tracking-widest uppercase hover:opacity-90 active:scale-95 transition-all">
+                Select Files
+              </button>
+
+              <p id="fileName" class="text-sm mt-3 text-slate-500 font-medium"></p>
+
+              <!-- Progress -->
+              <div id="progressWrap" class="w-64 hidden">
+                <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
+                  <div id="progressBar" class="progress-bar-fill bg-primary h-full w-0 rounded-full"></div>
+                </div>
+                <p id="status" class="text-xs text-center mt-2 text-on-surface-variant font-semibold"></p>
+              </div>
+
+              <div class="flex gap-6 pt-2">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                  <span class="material-symbols-outlined text-sm">picture_as_pdf</span> PDF
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Security Info -->
+          <div class="lg:col-span-4 flex flex-col gap-6">
+            <div class="bg-surface-container-high rounded-xl p-8 space-y-4">
+              <div class="h-10 w-10 rounded-lg bg-secondary/10 flex items-center justify-center text-secondary">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shield</span>
+              </div>
+              <h3 class="text-xl font-bold font-headline">Zero-Knowledge</h3>
+              <p class="text-sm text-on-surface-variant leading-relaxed font-body">
+                Documents are processed locally on your machine. We never see your unredacted data.
+              </p>
+            </div>
+            <div class="bg-surface-container-lowest border border-outline-variant/20 rounded-xl p-8 space-y-4">
+              <h4 class="text-xs font-bold uppercase tracking-widest text-slate-400">Compliance Standards</h4>
+              <div class="grid grid-cols-2 gap-4 opacity-60">
+                <div class="text-xs font-bold py-2 px-3 bg-slate-100 rounded border border-slate-200 text-center">HIPAA
+                </div>
+                <div class="text-xs font-bold py-2 px-3 bg-slate-100 rounded border border-slate-200 text-center">GDPR
+                </div>
+                <div class="text-xs font-bold py-2 px-3 bg-slate-100 rounded border border-slate-200 text-center">SOC2
+                </div>
+                <div class="text-xs font-bold py-2 px-3 bg-slate-100 rounded border border-slate-200 text-center">ISO
+                  27001</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- How it Works -->
+        <div class="space-y-12">
+          <div class="flex items-end justify-between border-b border-outline-variant/10 pb-6">
+            <div class="space-y-1">
+              <h2 class="text-3xl font-black font-headline tracking-tight">The Precision Process</h2>
+              <p class="text-on-surface-variant">Three steps to complete data protection.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div class="relative space-y-6">
+              <div
+                class="absolute -top-12 -left-8 text-8xl font-black text-primary-fixed-dim/20 pointer-events-none select-none font-headline">
+                01</div>
+              <div class="h-16 w-16 bg-surface-container-high rounded-full flex items-center justify-center">
+                <span class="material-symbols-outlined text-primary text-3xl">input</span>
+              </div>
+              <div class="space-y-2">
+                <h4 class="text-lg font-bold font-headline">Import</h4>
+                <p class="text-sm text-on-surface-variant leading-relaxed">Drag and drop your PDF into the secure
+                  perimeter.</p>
+              </div>
+            </div>
+            <div class="relative space-y-6">
+              <div
+                class="absolute -top-12 -left-8 text-8xl font-black text-primary-fixed-dim/20 pointer-events-none select-none font-headline">
+                02</div>
+              <div class="h-16 w-16 bg-surface-container-high rounded-full flex items-center justify-center">
+                <span class="material-symbols-outlined text-primary text-3xl">psychology</span>
+              </div>
+              <div class="space-y-2">
+                <h4 class="text-lg font-bold font-headline">Analyze</h4>
+                <p class="text-sm text-on-surface-variant leading-relaxed">Sentinel AI identifies PII, financial data,
+                  and addresses with surgical precision.</p>
+              </div>
+            </div>
+            <div class="relative space-y-6">
+              <div
+                class="absolute -top-12 -left-8 text-8xl font-black text-primary-fixed-dim/20 pointer-events-none select-none font-headline">
+                03</div>
+              <div class="h-16 w-16 bg-surface-container-high rounded-full flex items-center justify-center">
+                <span class="material-symbols-outlined text-primary text-3xl">auto_fix_high</span>
+              </div>
+              <div class="space-y-2">
+                <h4 class="text-lg font-bold font-headline">Sanitize</h4>
+                <p class="text-sm text-on-surface-variant leading-relaxed">Data is permanently burned out of the file —
+                  not just visually covered.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="h-24"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FAB -->
+  <div class="fixed bottom-12 right-12 z-[60]">
+    <button onclick="document.getElementById('fileInput').click()"
+      class="flex items-center gap-3 bg-primary text-on-primary px-6 py-5 rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all group">
+      <span class="material-symbols-outlined text-2xl group-hover:rotate-90 transition-transform">add</span>
+      <span class="font-headline font-bold text-sm tracking-widest uppercase">New Redaction</span>
+    </button>
+  </div>
+
+  <script>
+    // ── Drag & Drop ───────────────────────────────────────────────────────────────
+    function handleDragOver(e) {
+      e.preventDefault();
+      document.getElementById("dropzone").classList.add("drag-over");
+    }
+    function handleDragLeave(e) {
+      document.getElementById("dropzone").classList.remove("drag-over");
+    }
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById("dropzone").classList.remove("drag-over");
+      const file = e.dataTransfer.files[0];
+      if (file) processFile(file);
+    }
+
+    // ── File Input Change ─────────────────────────────────────────────────────────
+    document.getElementById("fileInput").addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) processFile(file);
+    });
+
+    // ── Core Upload Logic ─────────────────────────────────────────────────────────
+    async function processFile(file) {
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        showStatus("❌ Only PDF files are supported.", "text-error");
+        return;
+      }
+
+      document.getElementById("fileName").textContent = "📄 " + file.name;
+      showProgress(true);
+      setProgress(10, "Uploading to local backend…");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        // Save original PDF for comparison
+        const origReader = new FileReader();
+        origReader.onloadend = () => {
+          try { localStorage.setItem("originalPDF", origReader.result); } catch (e) { }
+        };
+        origReader.readAsDataURL(file);
+
+        // Check backend is alive first
+        await fetch(API_BASE + "/health").catch(() => {
+          throw new Error("Backend not reachable. Make sure the FastAPI server is running on port 8000.");
+        });
+
+        setProgress(30, "Sending to RE-DACT engine…");
+
+        const response = await fetch(API_BASE + "/redact-pdf", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({ error: "Unknown error" }));
+          throw new Error(err.error || "Server error " + response.status);
+        }
+
+        setProgress(80, "Processing redactions…");
+
+        // Read entity counts from custom response headers
+        const stats = {
+          names: parseInt(response.headers.get("X-Redaction-Names") || "0"),
+          financials: parseInt(response.headers.get("X-Redaction-Financials") || "0"),
+          locations: parseInt(response.headers.get("X-Redaction-Locations") || "0"),
+          total: parseInt(response.headers.get("X-Redaction-Total") || "0"),
+        };
+
+        // Convert PDF blob to a Base64 Data URL so it persists across pages
+        const blob = await response.blob();
+        const reader = new FileReader();
+        reader.onloadend = function () {
+          localStorage.setItem("redactedPDF", reader.result);
+          localStorage.setItem("redactionStats", JSON.stringify(stats));
+          localStorage.setItem("originalName", file.name);
+
+          setProgress(100, "✅ Redaction complete!");
+
+          setTimeout(() => {
+            window.location.href = "compare.html";
+          }, 800);
+        };
+        reader.readAsDataURL(blob);
+
+      } catch (err) {
+        showProgress(false);
+        showStatus("❌ " + err.message, "text-error");
+        console.error(err);
+      }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────────
+    function showProgress(visible) {
+      document.getElementById("progressWrap").classList.toggle("hidden", !visible);
+    }
+    function setProgress(pct, label) {
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("status").textContent = label;
+    }
+    function showStatus(msg, cls) {
+      const el = document.getElementById("status");
+      el.textContent = msg;
+      el.className = "text-xs text-center mt-2 font-semibold " + (cls || "text-on-surface-variant");
+      document.getElementById("progressWrap").classList.remove("hidden");
+    }
+  </script>
+
+</body>
+
+</html>

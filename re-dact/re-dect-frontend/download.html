@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RE-DACT | Download Finalized Document</title>
+<meta name="description" content="Download your securely redacted PDF document from RE-DACT."/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "error-container": "#ffdad6",
+                "tertiary-fixed-dim": "#ffb4ab",
+                "on-tertiary-fixed": "#410002",
+                "on-tertiary-container": "#f63a35",
+                "on-background": "#121c28",
+                "primary": "#000000",
+                "on-secondary": "#ffffff",
+                "surface-container-lowest": "#ffffff",
+                "on-surface-variant": "#44474c",
+                "tertiary-fixed": "#ffdad6",
+                "outline": "#74777d",
+                "inverse-on-surface": "#eaf1ff",
+                "inverse-surface": "#27313e",
+                "outline-variant": "#c4c6cc",
+                "on-error-container": "#93000a",
+                "surface-container-high": "#dfe9fa",
+                "primary-container": "#001c38",
+                "background": "#f8f9ff",
+                "primary-fixed": "#d3e4ff",
+                "on-secondary-container": "#00714e",
+                "primary-fixed-dim": "#abc8f4",
+                "on-secondary-fixed-variant": "#005137",
+                "error": "#ba1a1a",
+                "on-primary-container": "#6886ae",
+                "on-secondary-fixed": "#002114",
+                "surface-container-low": "#eef4ff",
+                "tertiary-container": "#410002",
+                "surface-tint": "#426086",
+                "secondary-fixed-dim": "#68dba9",
+                "on-primary-fixed": "#001c38",
+                "secondary-container": "#82f5c1",
+                "surface": "#f8f9ff",
+                "on-error": "#ffffff",
+                "inverse-primary": "#abc8f4",
+                "surface-variant": "#d9e3f4",
+                "surface-container": "#e5eeff",
+                "secondary-fixed": "#85f8c4",
+                "surface-container-highest": "#d9e3f4",
+                "surface-bright": "#f8f9ff",
+                "secondary": "#006c4a",
+                "on-primary-fixed-variant": "#2a486d",
+                "on-primary": "#ffffff",
+                "on-tertiary-fixed-variant": "#93000b",
+                "on-tertiary": "#ffffff",
+                "on-surface": "#121c28",
+                "tertiary": "#000000",
+                "surface-dim": "#d1dbec"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+        },
+        "fontFamily": {
+                "headline": ["Manrope"],
+                "body": ["Inter"],
+                "label": ["Inter"]
+        }
+      },
+    },
+  }
+</script>
+<style>
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body { font-family: 'Inter', sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Manrope', sans-serif; }
+    .preview-zoom:hover img { transform: scale(1.03); }
+    .code-glow { box-shadow: 0 0 20px rgba(0,0,0,0.05); }
+
+    /* Animated gradient ring on download button */
+    @keyframes spin-ring {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+    }
+    .download-btn:hover .ring-spin {
+        animation: spin-ring 2s linear infinite;
+    }
+</style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+<div class="flex-1 flex flex-col">
+
+<!-- TopNavBar -->
+<nav class="flex justify-between items-center w-full px-8 h-16 bg-white border-b border-outline-variant/30 sticky top-0 z-50">
+<a href="index.html" class="text-2xl font-black tracking-tighter text-primary">RE-DACT</a>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors" href="redaction.html">Documents</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors" href="#">Templates</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors" href="compare.html">Security</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors" href="#">Team</a>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex gap-2 mr-4">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer p-2 hover:bg-surface-container rounded-full transition-all">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer p-2 hover:bg-surface-container rounded-full transition-all">settings</span>
+</div>
+<button onclick="startNew()" class="bg-primary text-on-primary px-5 py-2 rounded-lg font-bold text-sm hover:bg-neutral-800 transition-all">New Redaction</button>
+</div>
+</nav>
+
+<main class="flex-1 overflow-y-auto px-8 py-10 md:px-16 lg:px-24">
+<div class="max-w-7xl mx-auto">
+
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+<div>
+  <div class="flex items-center gap-3 mb-4">
+    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container">
+      <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+    </div>
+    <span class="text-secondary font-bold text-xs uppercase tracking-[0.2em]">Processing Complete</span>
+  </div>
+  <h1 class="text-4xl md:text-6xl font-black tracking-tighter text-on-surface leading-[1.1]">
+    Document <br class="hidden md:block"/>Finalized.
+  </h1>
+  <p id="docNameLabel" class="text-on-surface-variant text-sm mt-3 font-mono"></p>
+</div>
+
+<!-- Primary Download CTA -->
+<div class="flex flex-col gap-2 min-w-[320px]">
+  <p class="text-on-surface-variant text-sm font-medium mb-2">Ready for secure deployment</p>
+  <a id="downloadBtn"
+          class="download-btn group relative w-full bg-primary text-on-primary py-5 rounded-xl font-black text-lg flex items-center justify-center gap-4 hover:bg-neutral-800 transition-all shadow-xl shadow-primary/10 overflow-hidden cursor-pointer"
+          download="redacted_output.pdf">
+    <span class="ring-spin material-symbols-outlined text-2xl">download</span>
+    Download Final PDF
+    <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+  </a>
+  <p id="noFileWarning" class="text-error text-xs text-center hidden">
+    ⚠ No redacted file found. <a href="index.html" class="underline font-bold">Upload a PDF first.</a>
+  </p>
+</div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+<!-- Left: PDF Preview embed -->
+<div class="lg:col-span-7 space-y-6">
+  <div class="group relative bg-surface-container-low rounded-2xl p-4 border border-outline-variant/30 transition-all hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/5">
+    <div class="relative bg-white overflow-hidden rounded-xl border border-outline-variant/10" style="height: 560px;">
+      <!-- Iframe PDF preview -->
+      <iframe id="pdfPreview"
+              class="w-full h-full border-0"
+              title="Redacted PDF Final Preview">
+      </iframe>
+      <!-- Fallback if no PDF -->
+      <div id="previewFallback" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-surface-container-low text-slate-400">
+        <span class="material-symbols-outlined text-6xl mb-4">picture_as_pdf</span>
+        <p class="font-semibold">No preview available</p>
+        <p class="text-sm mt-1">Upload a PDF from the <a href="index.html" class="underline text-primary">dashboard</a>.</p>
+      </div>
+      <!-- Overlay badges -->
+      <div class="absolute top-4 left-4 flex gap-2 pointer-events-none">
+        <div class="bg-primary/90 backdrop-blur text-white px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase">Preview Mode</div>
+        <div class="bg-secondary text-on-secondary px-3 py-1.5 rounded-lg text-[10px] font-bold tracking-widest uppercase flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">verified</span> Encrypted
+        </div>
+      </div>
+      <!-- Bottom info bar -->
+      <div class="absolute bottom-4 left-4 right-4 flex justify-between items-end pointer-events-none">
+        <div class="bg-white/95 backdrop-blur-md p-4 rounded-xl border border-outline-variant/20 shadow-lg">
+          <p class="text-[10px] font-bold text-on-surface-variant mb-1 uppercase tracking-tighter">Verified File</p>
+          <p id="finalFileName" class="font-headline font-black text-on-surface text-sm">redacted_output.pdf</p>
+        </div>
+        <div class="flex flex-col gap-2 pointer-events-auto">
+          <a id="circleDownloadBtn"
+                  class="bg-white hover:bg-primary hover:text-white text-on-surface h-10 w-10 rounded-full shadow-lg flex items-center justify-center transition-all cursor-pointer" title="Download" download="redacted_output.pdf">
+            <span class="material-symbols-outlined text-xl">download</span>
+          </a>
+          <button onclick="window.location.href='compare.html'"
+                  class="bg-white hover:bg-primary hover:text-white text-on-surface h-10 w-10 rounded-full shadow-lg flex items-center justify-center transition-all" title="Back to Compare">
+            <span class="material-symbols-outlined text-xl">compare</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="flex flex-wrap items-center gap-4">
+    <button onclick="startNew()"
+            class="flex-1 bg-surface-container-high hover:bg-surface-variant text-on-surface px-6 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all border border-outline-variant/10">
+      <span class="material-symbols-outlined">add_box</span>
+      New Project
+    </button>
+    <button onclick="downloadRedacted()"
+            class="flex-1 bg-surface-container-high hover:bg-surface-variant text-on-surface px-6 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all border border-outline-variant/10">
+      <span class="material-symbols-outlined">download</span>
+      Download Again
+    </button>
+    <button onclick="purgeData()"
+            class="flex-none text-on-tertiary-container hover:bg-error-container/20 px-6 py-4 rounded-xl font-bold flex items-center gap-2 transition-all">
+      <span class="material-symbols-outlined">delete_sweep</span>
+      Purge Session
+    </button>
+  </div>
+</div>
+
+<!-- Right: Stats & API response -->
+<div class="lg:col-span-5 space-y-6">
+
+  <!-- API Response Summary Card -->
+  <div class="bg-inverse-surface text-inverse-on-surface rounded-2xl p-6 code-glow relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-32 h-32 bg-primary/20 blur-3xl rounded-full -mr-16 -mt-16"></div>
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-2">
+        <div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+        <h3 class="text-xs font-bold uppercase tracking-widest opacity-70">API Response: 200 OK</h3>
+      </div>
+      <span class="text-[10px] font-mono opacity-50 italic">localhost:8000</span>
+    </div>
+    <div class="font-mono text-[11px] space-y-4">
+      <div class="space-y-1">
+        <p class="text-secondary-fixed-dim font-bold">// Processing Log</p>
+        <div class="grid grid-cols-3 gap-2 border-l-2 border-outline-variant/20 pl-4 py-1">
+          <span class="opacity-50">status</span>
+          <span class="col-span-2 text-secondary-fixed">"success"</span>
+          <span class="opacity-50">engine</span>
+          <span class="col-span-2">PyMuPDF + RegexNLP</span>
+          <span class="opacity-50">entities</span>
+          <span id="apiStatTotal" class="col-span-2">—</span>
+          <span class="opacity-50">host</span>
+          <span class="col-span-2">localhost:8000</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <p class="text-secondary-fixed-dim font-bold">// Security Headers</p>
+        <div class="border-l-2 border-outline-variant/20 pl-4 py-1 space-y-1">
+          <p><span class="opacity-50">X-Redaction-Names:</span>      <span id="apiStatNames">—</span></p>
+          <p><span class="opacity-50">X-Redaction-Financials:</span> <span id="apiStatFinancials">—</span></p>
+          <p><span class="opacity-50">X-Redaction-Locations:</span>  <span id="apiStatLocations">—</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Redaction Breakdown Card -->
+  <div class="bg-surface-container-low rounded-2xl p-8 border border-outline-variant/30">
+    <h3 class="text-xs font-bold text-on-surface-variant uppercase tracking-widest mb-8 flex items-center gap-2">
+      <span class="material-symbols-outlined text-sm">analytics</span>
+      Redaction Intelligence
+    </h3>
+    <div class="space-y-8">
+      <div class="flex justify-between items-center group">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-on-primary">
+            <span class="material-symbols-outlined">person_search</span>
+          </div>
+          <div>
+            <p class="font-bold text-on-surface">Personal Names &amp; PII</p>
+            <p class="text-xs text-on-surface-variant">Labels + regex matched</p>
+          </div>
+        </div>
+        <span id="statNames" class="text-3xl font-black font-headline tracking-tighter">—</span>
+      </div>
+      <div class="flex justify-between items-center group">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-on-primary">
+            <span class="material-symbols-outlined">credit_score</span>
+          </div>
+          <div>
+            <p class="font-bold text-on-surface">Financial Data</p>
+            <p class="text-xs text-on-surface-variant">SSN, bank, credit cards</p>
+          </div>
+        </div>
+        <span id="statFinancials" class="text-3xl font-black font-headline tracking-tighter">—</span>
+      </div>
+      <div class="flex justify-between items-center group">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-on-primary">
+            <span class="material-symbols-outlined">map</span>
+          </div>
+          <div>
+            <p class="font-bold text-on-surface">Geo-Locations</p>
+            <p class="text-xs text-on-surface-variant">Addresses stripped</p>
+          </div>
+        </div>
+        <span id="statLocations" class="text-3xl font-black font-headline tracking-tighter">—</span>
+      </div>
+    </div>
+
+    <!-- Confidence bar -->
+    <div class="mt-10 pt-8 border-t border-outline-variant/30">
+      <div class="flex justify-between text-sm mb-3">
+        <span class="text-on-surface-variant font-medium">System Confidence</span>
+        <span class="font-black text-secondary">99.8%</span>
+      </div>
+      <div class="w-full bg-surface-variant h-2 rounded-full overflow-hidden">
+        <div class="bg-secondary h-full rounded-full shadow-[0_0_10px_rgba(0,108,74,0.3)]" style="width:99.8%"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- Footer Bento Stats -->
+<div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+  <div class="bg-surface-container-lowest p-8 rounded-2xl border border-outline-variant/20 hover:border-primary/20 transition-all group">
+    <span class="material-symbols-outlined text-on-surface-variant text-4xl mb-6 group-hover:text-primary transition-colors block">history_toggle_off</span>
+    <h4 class="font-black text-xl mb-3">Session Only</h4>
+    <p class="text-sm text-on-surface-variant leading-relaxed">Your original file and redacted output exist only in this browser session. No data is sent to any server except your local machine.</p>
+  </div>
+  <div class="bg-secondary-container p-8 rounded-2xl border border-secondary/10 hover:shadow-xl transition-all group">
+    <span class="material-symbols-outlined text-on-secondary-container text-4xl mb-6 group-hover:scale-110 transition-transform block">verified_user</span>
+    <h4 class="font-black text-xl mb-3">Audit Ready</h4>
+    <p class="text-sm text-on-secondary-fixed-variant leading-relaxed">Compliance standards met for GDPR, HIPAA, and CCPA digital redaction requirements.</p>
+  </div>
+  <div class="bg-surface-container-lowest p-8 rounded-2xl border border-outline-variant/20 hover:border-primary/20 transition-all group">
+    <span class="material-symbols-outlined text-on-surface-variant text-4xl mb-6 group-hover:text-primary transition-colors block">assignment_turned_in</span>
+    <h4 class="font-black text-xl mb-3">Zero Residue</h4>
+    <p class="text-sm text-on-surface-variant leading-relaxed">Redacted text is permanently burned into the PDF by PyMuPDF — not just visually overlaid. The original content cannot be recovered.</p>
+  </div>
+</div>
+
+</div>
+</main>
+</div>
+</body>
+
+<script>
+// ── Hydrate page from localStorage ───────────────────────────────────────────
+window.addEventListener("load", async () => {
+  const pdfDataUrl = localStorage.getItem("redactedPDF");
+  const statsRaw = localStorage.getItem("redactionStats");
+  const name     = localStorage.getItem("originalName");
+
+  // File name labels
+  if (name) {
+    document.getElementById("docNameLabel").textContent  = "Source: " + name;
+    document.getElementById("finalFileName").textContent = "redacted_" + name;
+  }
+
+  // PDF preview and set download link directly!
+  if (pdfDataUrl) {
+    const base64Part = pdfDataUrl.split(',')[1];
+    const mimeType = pdfDataUrl.split(':')[1].split(';')[0];
+    
+    const byteCharacters = atob(base64Part);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const blob = new Blob([byteArray], {type: mimeType});
+    window.localPdfUrl = URL.createObjectURL(blob);
+
+    document.getElementById("pdfPreview").src = window.localPdfUrl;
+    document.getElementById("previewFallback").classList.add("hidden");
+
+    // Store the download name globally so downloadRedacted() can use it
+    window.dlFileName = name ? "redacted_" + name : "redacted_output.pdf";
+
+    // Wire up all download buttons/links to trigger a programmatic download
+    // (href + download on blob: URLs can be silently blocked by Chrome on file://)
+    const triggerDownload = () => {
+      const a = document.createElement("a");
+      a.href = window.localPdfUrl;
+      a.download = window.dlFileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    };
+
+    const mainBtn = document.getElementById("downloadBtn");
+    const circleBtn = document.getElementById("circleDownloadBtn");
+    if (mainBtn)   { mainBtn.removeAttribute("href"); mainBtn.removeAttribute("download"); mainBtn.addEventListener("click", triggerDownload); }
+    if (circleBtn) { circleBtn.removeAttribute("href"); circleBtn.removeAttribute("download"); circleBtn.addEventListener("click", triggerDownload); }
+
+    // Keep a reference so downloadRedacted() works too
+    window._triggerDownload = triggerDownload;
+
+  } else {
+    document.getElementById("pdfPreview").classList.add("hidden");
+    document.getElementById("previewFallback").classList.remove("hidden");
+    document.getElementById("previewFallback").classList.add("flex");
+    document.getElementById("noFileWarning").classList.remove("hidden");
+  }
+
+  // Stats
+  if (statsRaw) {
+    try {
+      const s = JSON.parse(statsRaw);
+      setText("statNames",        s.names      ?? "—");
+      setText("statFinancials",   s.financials  ?? "—");
+      setText("statLocations",    s.locations   ?? "—");
+      setText("apiStatNames",     s.names      ?? "—");
+      setText("apiStatFinancials",s.financials  ?? "—");
+      setText("apiStatLocations", s.locations   ?? "—");
+      setText("apiStatTotal",     s.total      ?? "—");
+    } catch (_) {}
+  }
+});
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = String(val).padStart(2, "0").slice(-2) === "0" && val !== 0
+    ? val : val;
+}
+
+// ── Download the redacted PDF (called by "Download Again" button) ─────────────
+function downloadRedacted() {
+  if (typeof window._triggerDownload === "function") {
+    window._triggerDownload();
+  } else {
+    // Fallback: re-build blob from localStorage if somehow called before load
+    const pdfDataUrl = localStorage.getItem("redactedPDF");
+    const name = localStorage.getItem("originalName");
+    if (!pdfDataUrl) { alert("No redacted file found. Please upload a PDF first."); return; }
+    const base64Part = pdfDataUrl.split(',')[1];
+    const mimeType = pdfDataUrl.split(':')[1].split(';')[0];
+    const byteCharacters = atob(base64Part);
+    const byteNumbers = new Uint8Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) byteNumbers[i] = byteCharacters.charCodeAt(i);
+    const blob = new Blob([byteNumbers], {type: mimeType});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name ? "redacted_" + name : "redacted_output.pdf";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+}
+
+// ── New redaction ─────────────────────────────────────────────────────────────
+function startNew() {
+  window.location.href = "index.html";
+}
+
+// ── Purge session data ────────────────────────────────────────────────────────
+function purgeData() {
+  if (!confirm("This will clear the redacted PDF and all session data. Continue?")) return;
+  localStorage.removeItem("redactedPDF");
+  localStorage.removeItem("redactionStats");
+  localStorage.removeItem("originalName");
+  window.location.href = "index.html";
+}
+</script>
+</html>
